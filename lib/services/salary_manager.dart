@@ -32,8 +32,7 @@ class SalaryManager extends ChangeNotifier {
   }
 
   Future<void> addEmployee({required String name, required PaymentType type, required double rate, required String initialMonth}) async {
-    // Создаём запись за выбранный месяц сразу: для сотрудника на окладе
-    // базовый оклад попадёт в ФОТ даже при нулевых премиях и отпускных.
+    // базовый оклад попадёт в ФОТ даже при нулевых премиях и отпускных
     _employees.add(Employee(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       name: name.trim(), paymentType: type, rate: rate,
@@ -69,7 +68,7 @@ class SalaryManager extends ChangeNotifier {
 
   double salaryFor(Employee employee, String month) {
     final record = employee.records[month];
-    // Без записи за месяц начисление равно нулю.
+    // Без записи за месяц начисление равно нулю
     if (record == null) return 0;
     final rate = record.rateOverride ?? employee.rate;
     final base = employee.paymentType == PaymentType.fixed
