@@ -73,14 +73,23 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 12),
         TextField(controller: rate, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: type == PaymentType.fixed ? 'Месячный оклад' : 'Ставка за час')),
       ])),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')),
-        FilledButton(onPressed: () { final parsed = double.tryParse(rate.text.replaceAll(',', '.')); if (name.text.trim().isEmpty || parsed == null || parsed < 0) return; Navigator.pop(ctx, true); }, child: const Text('Сохранить'))],
+      actions: [TextButton(onPressed: () {
+          FocusScope.of(ctx).unfocus();
+          Navigator.of(ctx).pop(false);
+        }, child: const Text('Отмена')),
+        FilledButton(onPressed: () {
+          final parsed = double.tryParse(rate.text.replaceAll(',', '.'));
+          if (name.text.trim().isEmpty || parsed == null || parsed < 0) return;
+          FocusScope.of(ctx).unfocus();
+          Navigator.of(ctx).pop(true);
+      }, child: const Text('Сохранить'))],
     )));
     if (result == true) {
       final parsed = double.parse(rate.text.replaceAll(',', '.'));
       if (employee == null) { await widget.manager.addEmployee(name: name.text, type: type, rate: parsed, initialMonth: period); }
       else { await widget.manager.updateEmployee(employee.copyWith(name: name.text.trim(), paymentType: type, rate: parsed)); }
     }
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     name.dispose(); rate.dispose();
   }
 
@@ -162,6 +171,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
         workedHours: val(hours), bonus: val(bonus), vacationPay: val(vacation), note: note.text.trim(), rateOverride: val(rate),
       ));
     }
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     for (final c in [hours, bonus, vacation, rate, note]) { c.dispose(); }
   }
 
@@ -202,6 +212,7 @@ class _EmployeeScreenState extends State<EmployeeScreen> {
     final name = TextEditingController(text: e.name); final rate = TextEditingController(text: e.rate.toString()); var type = e.paymentType;
     final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) => AlertDialog(title: const Text('Редактировать сотрудника'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: const InputDecoration(labelText: 'ФИО')), const SizedBox(height: 10), DropdownButtonFormField<PaymentType>(value: type, items: PaymentType.values.map((v) => DropdownMenuItem(value: v, child: Text(v.label))).toList(), onChanged: (v) { if (v != null) setLocal(() => type = v); }), const SizedBox(height: 10), _numberField(rate, 'Ставка / оклад')]), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Отмена')), FilledButton(onPressed: () { if (name.text.trim().isNotEmpty && double.tryParse(rate.text.replaceAll(',', '.')) != null) Navigator.pop(ctx, true); }, child: const Text('Сохранить'))])));
     if (ok == true) await widget.manager.updateEmployee(e.copyWith(name: name.text.trim(), rate: double.parse(rate.text.replaceAll(',', '.')), paymentType: type));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     name.dispose(); rate.dispose();
   }
 }
